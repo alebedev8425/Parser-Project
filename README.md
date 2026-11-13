@@ -13,7 +13,7 @@ can add block statements without reworking the lexer.
 ## Team members
 
 - Derek Nissen
-- _(add remaining team members here)_
+- Alex Lebedev
 
 ## Project status
 
