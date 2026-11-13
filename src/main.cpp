@@ -1,5 +1,5 @@
 // Command line driver for the CS 4450 Python parser.
-// usage: pyparse <file.py> [--tokens] [--lisp] [--quiet]
+// usage: pyparse <file.py> [--tokens] [--tree] [--quiet]
 
 #include <fstream>
 #include <iostream>
@@ -109,19 +109,19 @@ void printTree(antlr4::tree::ParseTree *node, const antlr4::Parser &parser,
 int main(int argc, char *argv[]) {
     std::string path;
     bool showTokens = false;
-    bool lispForm = false;
+    bool indentedTree = false;
     bool quiet = false;
 
     for (int i = 1; i < argc; ++i) {
         const std::string arg = argv[i];
         if (arg == "--tokens") {
             showTokens = true;
-        } else if (arg == "--lisp") {
-            lispForm = true;
+        } else if (arg == "--tree") {
+            indentedTree = true;
         } else if (arg == "--quiet") {
             quiet = true;
         } else if (arg == "-h" || arg == "--help") {
-            std::cout << "usage: pyparse <file.py> [--tokens] [--lisp] [--quiet]\n";
+            std::cout << "usage: pyparse <file.py> [--tokens] [--tree] [--quiet]\n";
             return 0;
         } else if (path.empty()) {
             path = arg;
@@ -132,7 +132,7 @@ int main(int argc, char *argv[]) {
     }
 
     if (path.empty()) {
-        std::cerr << "usage: pyparse <file.py> [--tokens] [--lisp] [--quiet]\n";
+        std::cerr << "usage: pyparse <file.py> [--tokens] [--tree] [--quiet]\n";
         return 2;
     }
 
@@ -166,10 +166,11 @@ int main(int argc, char *argv[]) {
 
     if (!quiet) {
         std::cout << "=== Parse tree: " << path << " ===\n";
-        if (lispForm) {
-            std::cout << tree->toStringTree(&parser, true) << "\n";
-        } else {
+        if (indentedTree) {
             printTree(tree, parser, lexer);
+        } else {
+            // Parenthesized form is the default output
+            std::cout << tree->toStringTree(&parser, true) << "\n";
         }
         std::cout << "\n";
     }

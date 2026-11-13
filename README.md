@@ -44,8 +44,8 @@ Both are ignored by git, so every teammate gets them on their own machine.
 From the repository root:
 
 ```sh
-cmake -S . -B build
-cmake --build build -j
+cmake -S . -B build -G Ninja
+cmake --build build
 ```
 
 The first build takes a few minutes because the ANTLR C++ runtime is compiled
@@ -54,14 +54,14 @@ from source; later builds are fast. The executable is `build/pyparse`.
 ## How to run the parser
 
 ```sh
-./build/pyparse <file.py> [--tokens] [--lisp] [--quiet]
+./build/pyparse <file.py> [--tokens] [--tree] [--quiet]
 ```
 
 | Flag | Effect |
 | --- | --- |
-| _(none)_ | print the parse tree as an indented tree |
+| _(none)_ | print the parenthesized parse tree |
 | `--tokens` | also dump the token stream, hidden tokens included |
-| `--lisp` | print the tree in ANTLR's one-line LISP notation |
+| `--tree` | print the tree as an indented tree instead |
 | `--quiet` | print only the pass/fail result |
 
 Exit status is `0` when the file parses cleanly and `1` when any lexical or
