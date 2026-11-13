@@ -1,11 +1,18 @@
 # Development tools
 
-Download antlr-4.13.2-complete.jar from:
-https://www.antlr.org/download/antlr-4.13.2-complete.jar
+This directory holds `antlr-4.13.2-complete.jar`, the ANTLR tool that turns
+`grammar/*.g4` into C++ source.
 
-Place it in this directory.
+**You normally do not have to do anything here.** The first `cmake -S . -B build`
+downloads the jar into this directory automatically.
 
-Verify from the repository root:
-java -jar tools/antlr-4.13.2-complete.jar
+If that download is blocked (no network, proxy, firewall), fetch it by hand:
 
-The JAR is downloaded separately on each developer's computer.
+    https://www.antlr.org/download/antlr-4.13.2-complete.jar
+
+and place it in this directory. Verify it from the repository root:
+
+    java -jar tools/antlr-4.13.2-complete.jar
+
+The jar is not committed; it is `.gitignore`d and downloaded on each
+developer's machine.
