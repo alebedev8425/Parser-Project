@@ -15,12 +15,12 @@ statement
 
 simple_statement
     : assignment
-    | expression          // a bare expression on its own line
+    | test          // a bare expression on its own line
     ;
 
 // target = expr  /  target += expr  /  ...
 assignment
-    : target assign_op expression
+    : target assign_op test
     ;
 
 assign_op
@@ -112,10 +112,10 @@ atom
     | FALSE                       # falseLiteral
     | NONE                        # noneLiteral
     | list_literal                # listValue
-    | LPAREN expression RPAREN    # parenthesized
+    | LPAREN test RPAREN    # parenthesized
     ;
 
 // [1, 2, 3] -- a trailing comma is legal Python, so allow it
 list_literal
-    : LBRACK ( expression ( COMMA expression )* COMMA? )? RBRACK
+    : LBRACK ( test ( COMMA test )* COMMA? )? RBRACK
     ;
