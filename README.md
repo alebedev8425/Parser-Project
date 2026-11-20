@@ -14,13 +14,14 @@ can add block statements without reworking the lexer.
 
 - Derek Nissen
 - Alex Lebedev
+- Tanner Kuchar
 
 ## Project status
 
 | Deliverable | Features | Status |
 | --- | --- | --- |
 | #1 | Arithmetic operators `+ - * / %`, assignment operators `= += -= *= /=` | Done |
-| #2 | `if` / `elif` / `else`, conditionals `< <= > >= == != and or not` | Not started |
+| #2 | `if` / `elif` / `else`, conditionals `< <= > >= == != and or not` | Needs testing |
 | #3 | `while` / `for` loops, nested structures, comments | Comments done; loops not started |
 
 ## Requirements
