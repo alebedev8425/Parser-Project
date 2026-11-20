@@ -15,6 +15,7 @@ can add block statements without reworking the lexer.
 - Derek Nissen
 - Alex Lebedev
 - Tanner Kuchar
+- Ashton Wooster
 
 ## Project status
 
