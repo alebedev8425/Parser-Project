@@ -10,10 +10,25 @@ options { superClass = PythonLexerBase; }
 // Synthetic tokens: no rule matches these, PythonLexerBase creates them.
 tokens { INDENT, DEDENT }
 
-// Keywords (literal constants only -- Deliverable 1 has no statements)
+// Keywords
 TRUE  : 'True'  ;
 FALSE : 'False' ;
 NONE  : 'None'  ;
+
+IF : 'if' ;
+ELIF : 'elif' ;
+ELSE : 'else' ;
+AND : 'and' ;
+OR : 'or' ;
+NOT : 'not' ;
+
+// Comparison Operators with longest forms first
+LESS_EQUAL : '<=' ;
+GREATER_EQUAL : '>=' ;
+EQUAL : '==' ;
+NOT_EQUAL : '!=' ;
+LESS : '<' ;
+GREATER : '>' ;
 
 // Assignment operators, listed first so maximal munch picks '+=' over '+' then '='
 ADD_ASSIGN : '+=' ;

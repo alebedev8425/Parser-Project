@@ -10,6 +10,7 @@ file_input
 
 statement
     : simple_statement NEWLINE
+    | if_statement
     ;
 
 simple_statement
@@ -33,6 +34,42 @@ assign_op
 // Its own rule so subscripts (a[0] = ...) can be added in a later deliverable
 target
     : NAME
+    ;
+
+// Deliverable 2: if-elif-else
+if_statement
+    : IF test COLON NEWLINE INDENT block DEDENT ( ELIF test COLON NEWLINE INDENT block DEDENT )* ( ELSE COLON NEWLINE INDENT block DEDENT )?
+    ;
+
+block
+    : statement+
+    ;
+
+test
+    : or_test
+    ;
+
+or_test
+    : and_test ( OR and_test )*
+    ;
+
+not_test
+    : NOT not_test
+    | comparison
+    ;
+
+// Can chain expressions
+comparison
+    : expression ( comparison_op expression )*
+    ;
+
+comparison_op
+    : LESS_EQUAL
+    | GREATER_EQUAL
+    | EQUAL
+    | NOT_EQUAL
+    | LESS
+    | GREATER
     ;
 
 // Lowest precedence: addition and subtraction, left associative
