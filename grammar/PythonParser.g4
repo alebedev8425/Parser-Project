@@ -53,6 +53,10 @@ or_test
     : and_test ( OR and_test )*
     ;
 
+and_test
+    : not_test ( AND not_test )*
+    ;
+
 not_test
     : NOT not_test
     | comparison
