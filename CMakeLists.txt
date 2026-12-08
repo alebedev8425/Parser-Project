@@ -100,6 +100,20 @@ target_include_directories(pyparse PRIVATE
 
 target_link_libraries(pyparse PRIVATE antlr4_static)
 
+if(MSVC)
+    # ANTLR 4.13.2 uses std::chrono in its profiler without including <chrono>.
+    target_compile_options(antlr4_static PRIVATE /FIchrono)
+
+    # Match ANTLR's runtime selection to avoid mixing /MT and /MD at link time.
+    if(WITH_STATIC_CRT)
+        set_property(TARGET pyparse PROPERTY MSVC_RUNTIME_LIBRARY
+            "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+    else()
+        set_property(TARGET pyparse PROPERTY MSVC_RUNTIME_LIBRARY
+            "MultiThreaded$<$<CONFIG:Debug>:Debug>DLL")
+    endif()
+endif()
+
 # 5. Tests -- every file directly under tests/ must parse cleanly
 enable_testing()
 
