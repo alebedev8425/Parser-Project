@@ -54,6 +54,11 @@ RBRACE : '}' ;
 COMMA  : ',' ;
 COLON  : ':' ;
 
+// While / For / Nested Structure support
+WHILE : 'while' ;
+FOR   : 'for' ;
+IN    : 'in' ;
+
 // Identifiers and literals
 NAME : [a-zA-Z_] [a-zA-Z_0-9]* ;
 

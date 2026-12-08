@@ -11,6 +11,16 @@ file_input
 statement
     : simple_statement NEWLINE
     | if_statement
+    | while_statement
+    | for_statement
+    ;
+
+while_statement
+    : WHILE test COLON NEWLINE INDENT block DEDENT
+    ;
+
+for_statement
+    : FOR target IN test COLON NEWLINE INDENT block DEDENT
     ;
 
 simple_statement
@@ -106,6 +116,7 @@ factor
 
 atom
     : NAME                        # variable
+    | call                        # callValue
     | NUMBER                      # number
     | STRING                      # string
     | TRUE                        # trueLiteral
@@ -113,6 +124,10 @@ atom
     | NONE                        # noneLiteral
     | list_literal                # listValue
     | LPAREN test RPAREN    # parenthesized
+    ;
+
+call
+    : NAME LPAREN ( test ( COMMA test )* COMMA? )? RPAREN
     ;
 
 // [1, 2, 3] -- a trailing comma is legal Python, so allow it
