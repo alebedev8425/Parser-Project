@@ -1,4 +1,4 @@
-# Parser-Project — a Python 3 parser built with ANTLR 4 (C++)
+# Parser-Project: Python 3 parser built with ANTLR 4 (C++)
 
 CS 4450 Parser Project. This repository contains a parser for a subset of
 Python 3, written as an ANTLR 4 grammar and driven by a small C++ program that
