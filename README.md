@@ -2,7 +2,7 @@
 
 CS 4450 Parser Project. This repository contains a parser for a subset of
 Python 3, written as an ANTLR 4 grammar and driven by a small C++ program that
-prints the resulting **parse tree**.
+prints the resulting parse tree.
 
 ## The parser currently supports
 
@@ -10,9 +10,9 @@ prints the resulting **parse tree**.
 - **Deliverable 2:** `if` / `elif` / `else`, comparisons `< <= > >= == !=`, `and` / `or` / `not`
 - **Deliverable 3:** `while` and `for` loops, nested structures, `#` comments
 
-Python is indentation sensitive, so the lexer does more than match regular
-expressions: it tracks an indentation stack and injects `INDENT` / `DEDENT`
-tokens. 
+The parser also has to account for the fact Python is indentation sensitive.
+Therefore, the lexer also tracks an indentation stack and produces `INDENT` and `DEDENT`
+tokens mapping indentation for conditional statements and loops.
 
 ## Team members
 
@@ -35,7 +35,7 @@ tokens.
 Nothing else has to be installed. The first CMake configure step:
 
 1. downloads `tools/antlr-4.13.2-complete.jar` if it is not already there, and
-2. downloads and builds the ANTLR C++ runtime inside `build/`.
+2. downloads the ANTLR C++ runtime inside `build/` to be compiled later.
 
 ## Building
 
@@ -45,9 +45,6 @@ From the repository root:
 cmake -S . -B build -G Ninja
 cmake --build build
 ```
-
-The first build takes a few minutes because the ANTLR C++ runtime is compiled
-from source; later builds are fast. The executable is `build/pyparse`.
 
 ## How to run the parser
 
@@ -100,27 +97,26 @@ Every `.py` file under `tests/` parses cleanly.
 ctest --test-dir build --output-on-failure
 ```
 
-`tests/errors/` holds files that are *supposed* to fail, so they are excluded
-from that sweep and are run by hand.
+`tests/errors/` holds files that are designed to fail parsing.
 
 ## Repository layout
 
 ```
-grammar/PythonLexer.g4     token rules + the INDENT/DEDENT declaration
+grammar/PythonLexer.g4     token rules and the INDENT/DEDENT declaration
 grammar/PythonParser.g4    grammar rules (the CFG)
 src/PythonLexerBase.cpp    indentation stack, blank-line and bracket handling
 src/main.cpp               command line driver and parse-tree printer
 tests/                     Python inputs that must parse
-tests/errors/              Python inputs that must be rejected
+tests/errors/              Python inputs that must fail parsing
 tools/                     the ANTLR tool jar (downloaded, not committed)
 ```
 
 ## How the grammar works
 
-### Expressions and order of operations (Deliverables 1 & 2)
+### Expressions and order of operations 
 
-Each rule is one level of precedence. Rules lower in the list bind tighter, so
-they sit deeper in the parse tree and are grouped first:
+The rules are organized in order of precedence.  The parser will group lower items before higher ones,
+exactly matching Python precedence.
 
 ```
 test        ->  or_test
@@ -134,10 +130,7 @@ factor      ->  '+' factor | '-' factor | atom
 atom        ->  NAME | call | NUMBER | STRING | True | False | None | list | '(' test ')'
 ```
 
-So the shape of the parse tree shows precedence, and the
-`( op operand )*` loops make binary operators left associative, as in Python.
-
-### Statements (Deliverables 1–3)
+### Statements 
 
 ```
 statement        ->  simple_statement NEWLINE | if_statement | while_statement | for_statement
@@ -150,14 +143,15 @@ for_statement    ->  'for' target 'in' test ':' NEWLINE INDENT block DEDENT
 block            ->  statement+
 ```
 
-**Nested structures** come from recursion: a `block` contains statements, and a
-statement can itself be an `if`, `while` or `for` with its own `block`.
+Nested structures are implemented through recursion. A `block` contains statements, and a
+statement can itself be an `if`, `while` or `for` with its own `block`, allowing deep nesting.
 
 ### Indentation
 
-`src/PythonLexerBase.cpp` keeps a stack of indentation levels. A deeper line
-pushes a level and emits `INDENT`; a shallower line pops levels and emits one
-`DEDENT` per level closed. `INDENT` and `DEDENT` act as the grammar's `{` and `}`.
+`src/PythonLexerBase.cpp` keeps a stack of indentation levels, checking each
+new line and ensuring it has the correct indentation. A deeper line
+pushes a level and produces `INDENT`, while a shallower line pops levels and produces one
+`DEDENT` token for each level closed. `INDENT` and `DEDENT` essentially act as the grammar's `{` and `}`.
 
 ### Comments
 
@@ -165,11 +159,9 @@ pushes a level and emits `INDENT`; a shallower line pops levels and emits one
 COMMENT : '#' ~[\r\n]* -> channel(HIDDEN) ;
 ```
 
-Everything from `#` to the end of the line becomes a `COMMENT` token on the
-**hidden channel**. It stays in the token stream (visible with `--tokens`), but
-the parser never sees it, so comments never appear in the parse tree. Lines that
-contain only a comment are also ignored by the indentation tracker, so a comment
-at any indentation cannot break a block.
+Comments, denoted with `#` in Python, must not show up in the parse tree. The above rule ensures the entire 
+line from `#` becomes a `COMMENT` token on the hidden channel. It stays in the token stream and
+the parser never sees it, therefore comments never appear in the parse tree.
 
 ## Demo video
 
