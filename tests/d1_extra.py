@@ -1,4 +1,4 @@
-# Extra Deliverable 1 cases beyond the instructor's sample file.
+# Extra Deliverable 1 cases.
 
 # Operator precedence: * / % bind tighter than + -
 precedence1 = 2 + 3 * 4

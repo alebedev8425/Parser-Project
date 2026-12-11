@@ -4,11 +4,15 @@ CS 4450 Parser Project. This repository contains a parser for a subset of
 Python 3, written as an ANTLR 4 grammar and driven by a small C++ program that
 prints the resulting **parse tree**.
 
+## The parser currently supports
+
+- **Deliverable 1:** arithmetic `+ - * / %`, assignment `= += -= *= /=`
+- **Deliverable 2:** `if` / `elif` / `else`, comparisons `< <= > >= == !=`, `and` / `or` / `not`
+- **Deliverable 3:** `while` and `for` loops, nested structures, `#` comments
+
 Python is indentation sensitive, so the lexer does more than match regular
 expressions: it tracks an indentation stack and injects `INDENT` / `DEDENT`
-tokens. That machinery is already in place (see
-[src/PythonLexerBase.cpp](src/PythonLexerBase.cpp)) so the later deliverables
-can add block statements without reworking the lexer.
+tokens. 
 
 ## Team members
 
@@ -16,14 +20,7 @@ can add block statements without reworking the lexer.
 - Alex Lebedev
 - Tanner Kuchar
 - Ashton Wooster
-
-## Project status
-
-| Deliverable | Features | Status |
-| --- | --- | --- |
-| #1 | Arithmetic operators `+ - * / %`, assignment operators `= += -= *= /=` | Done |
-| #2 | `if` / `elif` / `else`, conditionals `< <= > >= == != and or not` | Needs testing |
-| #3 | `while` / `for` loops, nested structures, comments | Comments done; loops not started |
+- Carter Cox
 
 ## Requirements
 
@@ -31,6 +28,7 @@ can add block statements without reworking the lexer.
 | --- | --- | --- |
 | C++ compiler | C++17 (AppleClang 17 / GCC 9+ / MSVC 2019+) | Any C++17 compiler works |
 | CMake | 3.22 or newer | `brew install cmake`, `apt install cmake`, or cmake.org |
+| Ninja | any recent version | `brew install ninja`, `apt install ninja-build`, or `winget install Ninja-build.Ninja` |
 | Java runtime | 11 or newer | Only needed to run the ANTLR tool (a `.jar`) |
 | ANTLR | 4.13.2 | Tool jar **and** C++ runtime are downloaded automatically |
 
@@ -38,8 +36,6 @@ Nothing else has to be installed. The first CMake configure step:
 
 1. downloads `tools/antlr-4.13.2-complete.jar` if it is not already there, and
 2. downloads and builds the ANTLR C++ runtime inside `build/`.
-
-Both are ignored by git, so every teammate gets them on their own machine.
 
 ## Building
 
@@ -72,7 +68,7 @@ syntax error is reported.
 ### Example
 
 ```sh
-./build/pyparse tests/project_deliverable_1.py
+./build/pyparse tests/project_deliverable_1.py --tree
 ```
 
 ```
@@ -85,7 +81,7 @@ file_input
 |   |       |   `-- NAME 'assign1'
 |   |       |-- assign_op
 |   |       |   `-- ASSIGN '='
-|   |       `-- expression
+|   |       `-- test
 ...
 OK: 'tests/project_deliverable_1.py' parsed with no errors.
 ```
@@ -98,7 +94,7 @@ Seeing an error reported:
 
 ## Running the tests
 
-Every `.py` file directly under `tests/` must parse cleanly:
+Every `.py` file under `tests/` parses cleanly.
 
 ```sh
 ctest --test-dir build --output-on-failure
@@ -119,30 +115,62 @@ tests/errors/              Python inputs that must be rejected
 tools/                     the ANTLR tool jar (downloaded, not committed)
 ```
 
-## Grammar notes (Deliverable 1)
+## How the grammar works
 
-The expression rules form the classic precedence cascade
+### Expressions and order of operations (Deliverables 1 & 2)
+
+Each rule is one level of precedence. Rules lower in the list bind tighter, so
+they sit deeper in the parse tree and are grouped first:
 
 ```
+test        ->  or_test
+or_test     ->  and_test ( 'or' and_test )*
+and_test    ->  not_test ( 'and' not_test )*
+not_test    ->  'not' not_test | comparison
+comparison  ->  expression ( ('<' | '<=' | '>' | '>=' | '==' | '!=') expression )*
 expression  ->  term ( ('+' | '-') term )*
 term        ->  factor ( ('*' | '/' | '%') factor )*
 factor      ->  '+' factor | '-' factor | atom
-atom        ->  NAME | NUMBER | STRING | True | False | None | list | '(' expression ')'
+atom        ->  NAME | call | NUMBER | STRING | True | False | None | list | '(' test ')'
 ```
 
-so the **shape of the parse tree itself shows precedence**: `*`, `/` and `%`
-sit deeper than `+` and `-`, and the `(op operand)*` loops make the binary
-operators left associative, as in Python.
+So the shape of the parse tree shows precedence, and the
+`( op operand )*` loops make binary operators left associative, as in Python.
 
-Assignment is a separate rule, which keeps assignment out of expressions
-exactly as Python does (`x = y = 1` is a statement, never a value):
+### Statements (Deliverables 1–3)
 
 ```
-statement   ->  simple_statement NEWLINE
-assignment  ->  target ('=' | '+=' | '-=' | '*=' | '/=') expression
-target      ->  NAME
+statement        ->  simple_statement NEWLINE | if_statement | while_statement | for_statement
+assignment       ->  target ('=' | '+=' | '-=' | '*=' | '/=') test
+if_statement     ->  'if' test ':' NEWLINE INDENT block DEDENT
+                     ( 'elif' test ':' NEWLINE INDENT block DEDENT )*
+                     ( 'else' ':' NEWLINE INDENT block DEDENT )?
+while_statement  ->  'while' test ':' NEWLINE INDENT block DEDENT
+for_statement    ->  'for' target 'in' test ':' NEWLINE INDENT block DEDENT
+block            ->  statement+
 ```
+
+**Nested structures** come from recursion: a `block` contains statements, and a
+statement can itself be an `if`, `while` or `for` with its own `block`.
+
+### Indentation
+
+`src/PythonLexerBase.cpp` keeps a stack of indentation levels. A deeper line
+pushes a level and emits `INDENT`; a shallower line pops levels and emits one
+`DEDENT` per level closed. `INDENT` and `DEDENT` act as the grammar's `{` and `}`.
+
+### Comments
+
+```
+COMMENT : '#' ~[\r\n]* -> channel(HIDDEN) ;
+```
+
+Everything from `#` to the end of the line becomes a `COMMENT` token on the
+**hidden channel**. It stays in the token stream (visible with `--tokens`), but
+the parser never sees it, so comments never appear in the parse tree. Lines that
+contain only a comment are also ignored by the indentation tracker, so a comment
+at any indentation cannot break a block.
 
 ## Demo video
 
-_(link to be added)_
+https://youtu.be/rSVP4d2xXgE
